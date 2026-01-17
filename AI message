@@ -1,0 +1,44 @@
+User
+ ↓
+Chat Interface (Telegram / Web)
+ ↓
+AI Logic (Rule + LLM)
+ ↓
+Crypto Data API (CoinGecko / CMC)
+pip install requests openai
+import requests
+
+def get_price(symbol="bitcoin"):
+    url = "https://api.coingecko.com/api/v3/simple/price"
+    params = {
+        "ids": symbol,
+        "vs_currencies": "usd"
+    }
+    r = requests.get(url, params=params)
+    data = r.json()
+    return data[symbol]["usd"]
+from openai import OpenAI
+
+client = OpenAI(api_key="YOUR_API_KEY")
+
+def ai_reply(message):
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": "You are a crypto assistant. Be concise, factual, no financial advice."},
+            {"role": "user", "content": message}
+        ]
+    )
+    return response.choices[0].message.content
+def crypto_bot(user_input):
+    if "btc" in user_input.lower():
+        price = get_price("bitcoin")
+        return f"BTC hiện tại: ${price}"
+    elif "eth" in user_input.lower():
+        price = get_price("ethereum")
+        return f"ETH hiện tại: ${price}"
+    else:
+        return ai_reply(user_input)
+while True:
+    msg = input("You: ")
+    print("Bot:", crypto_bot(msg))
